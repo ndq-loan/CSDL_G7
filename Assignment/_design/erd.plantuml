@@ -1,0 +1,159 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity CUSTOMERS {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(100)
+    * phone : VARCHAR(15) <<UNIQUE>>
+    email : VARCHAR(255) <<UNIQUE>>
+    created_at : TIMESTAMP
+}
+
+entity CUSTOMER_ADDRESSES {
+    * id : BIGINT <<PK>>
+    * customer_id : BIGINT <<FK>>
+    --
+    label : VARCHAR(30)
+    * address : TEXT
+    ward : VARCHAR(50)
+    latitude : DECIMAL(10,7)
+    longitude : DECIMAL(10,7)
+    is_default : BOOLEAN
+}
+
+entity RESTAURANTS {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(150)
+    * address : TEXT
+    phone : VARCHAR(15)
+    rating : DECIMAL(3,2) <<DERIVED>>
+    total_reviews : INTEGER <<DERIVED>>
+    is_available : BOOLEAN
+    latitude : DECIMAL(10,7)
+    longitude : DECIMAL(10,7)
+}
+
+entity DISHES {
+    * id : BIGINT <<PK>>
+    * restaurant_id : BIGINT <<FK>>
+    --
+    * name : VARCHAR(150)
+    description : TEXT
+    * unit_price : DECIMAL(15,2)
+    rating : DECIMAL(3,2) <<DERIVED>>
+    is_available : BOOLEAN
+}
+
+entity SHIPPERS {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(100)
+    * phone : VARCHAR(15)
+    * car_no : VARCHAR(50)
+    status : VARCHAR(20) <<ENUM>>
+    rating : DECIMAL(3,2)
+    current_latitude : DECIMAL(10,7)
+    current_longitude : DECIMAL(10,7)
+}
+
+entity ORDERS {
+    * id : BIGINT <<PK>>
+    * customer_id : BIGINT <<FK>>
+    * restaurant_id : BIGINT <<FK>>
+    --
+    * order_code : VARCHAR(50) <<UNIQUE>>
+    * status : VARCHAR(20) <<ENUM>>
+    ' snapshot địa chỉ giao
+    * delivery_address : TEXT
+    delivery_latitude : DECIMAL(10,7)
+    delivery_longitude : DECIMAL(10,7)
+    ' payment
+    * payment_method : VARCHAR(20) <<ENUM>>
+    * payment_status : VARCHAR(20) <<ENUM>>
+    * total_amount : DECIMAL(15,2)
+    delivery_fee : DECIMAL(15,2)
+    discount_amount : DECIMAL(15,2)
+    * final_amount : DECIMAL(15,2)
+    note : TEXT
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+    deleted_at : TIMESTAMP <<NULLABLE>>
+}
+
+entity "ORDER_ITEMS (sub)" as ORDER_ITEMS {
+    * order_id : BIGINT <<PK>> <<FK>>
+    * dish_id : BIGINT <<PK>> <<FK>>
+    --
+    * quantity : INTEGER
+    * unit_price : DECIMAL(15,2)
+}
+
+entity "ORDER_SHIPPING (sub)" as ORDER_SHIPPING {
+    * order_id : BIGINT <<PK>> <<FK>>
+    * shipper_id : BIGINT <<FK>>
+    --
+    cod_collected : BOOLEAN
+    message_to_shipper : TEXT
+    assigned_at : TIMESTAMP
+    pickup_at : TIMESTAMP <<NULLABLE>>
+    delivered_at : TIMESTAMP <<NULLABLE>>
+}
+
+entity COUPONS {
+    * id : BIGINT <<PK>>
+    restaurant_id : BIGINT <<FK>> <<NULLABLE>>
+    --
+    * discount_code : VARCHAR(15) <<UNIQUE>>
+    * discount_type : VARCHAR(20) <<ENUM>>
+    * discount_value : DECIMAL(15,2)
+    min_order_value : DECIMAL(15,2)
+    max_discount : DECIMAL(15,2)
+    start_date : TIMESTAMP
+    end_date : TIMESTAMP
+    usage_limit : INTEGER
+    used_count : INTEGER
+    is_active : BOOLEAN
+}
+
+entity "ORDER_COUPONS (sub)" as ORDER_COUPONS{
+    * order_id : BIGINT <<PK>> <<FK>>
+    * coupon_id : BIGINT <<PK>> <<FK>>
+    --
+    * discount_amount : DECIMAL(15,2)
+}
+
+entity REVIEWS {
+    * id : BIGINT <<PK>>
+    * order_id : BIGINT <<FK>>
+    * customer_id : BIGINT <<FK>>
+    --
+    restaurant_id : BIGINT <<FK>>
+    shipper_id : BIGINT <<FK>>
+    * rating : SMALLINT
+    comment : TEXT
+    created_at : TIMESTAMP
+}
+
+CUSTOMERS ||--|{ CUSTOMER_ADDRESSES : has
+CUSTOMERS ||--o{ ORDERS : places
+RESTAURANTS ||--o{ ORDERS : receives
+RESTAURANTS ||--o{ DISHES : offers
+RESTAURANTS |o--o{ COUPONS : issues
+
+ORDERS ||--|{ ORDER_ITEMS : contains
+DISHES ||--o{ ORDER_ITEMS : ordered_in
+
+ORDERS ||--o| ORDER_SHIPPING : delivered_by
+SHIPPERS ||--o{ ORDER_SHIPPING : handles
+
+ORDERS ||--o{ ORDER_COUPONS : uses
+COUPONS ||--o{ ORDER_COUPONS : applied_to
+
+ORDERS ||--o{ REVIEWS : reviewed_by
+CUSTOMERS ||--o{ REVIEWS : writes
+RESTAURANTS ||--o{ REVIEWS : receives
+SHIPPERS |o--o{ REVIEWS : receives
+@enduml
