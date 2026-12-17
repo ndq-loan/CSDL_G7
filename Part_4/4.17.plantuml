@@ -1,0 +1,60 @@
+' Consider the BANK ER schema in Figure 3.21, and suppose that it
+' is necessary to keep track of different types of ACCOUNTS
+' (SAVINGS_ACCTS, CHECKING_ACCTS, … ) and LOANS (CAR_LOANS,
+' HOME_LOANS, … ). Suppose that it is also desirable to keep track of
+' each ACCOUNT’s TRANSACTIONS (deposits, withdrawals, checks, … )
+' and each LOAN’s PAYMENTS; both of these include the amount, date,
+' and time. Modify the BANK schema, using ER and EER concepts of
+' specialization and generalization. State any assumptions you make
+' about the additional requirements
+@startchen
+entity BANK_BRANCH <<weak>> {
+    branch_no
+    address
+}
+
+entity ACCOUNTS {
+}
+entity SAVING_ACCOUNT {
+}
+entity CHECKING_ACCOUNT {
+}
+ACCOUNTS =>= d {SAVING_ACCOUNT, CHECKING_ACCOUNT}
+
+
+entity LOANS {
+}
+entity CAR_LOANS{
+}
+entity HOME_LOANS{
+}
+LOANS =>= d {CAR_LOANS, HOME_LOANS}
+
+entity TRANSACTION <<weak>>{
+    deposits
+    withdrawals
+    checks
+    date_time
+
+}
+relationship ACCOUNT_TRANSACTION <<identifying>>{
+}
+ACCOUNTS  -1- ACCOUNT_TRANSACTION
+ACCOUNT_TRANSACTION =N= TRANSACTION
+
+entity PAYMENT <<weak>>{
+    date_time
+}
+relationship LOAN_PAYMENT <<identifying>>{
+}
+LOANS -1- LOAN_PAYMENT
+LOAN_PAYMENT =N= PAYMENT
+
+
+relationship TRACKING {
+}
+BANK_BRANCH -1- TRACKING
+TRACKING =N= ACCOUNTS
+TRACKING =N= LOANS
+
+@endchen

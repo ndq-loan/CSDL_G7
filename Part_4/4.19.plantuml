@@ -1,0 +1,70 @@
+@startchen
+' Internal book management
+entity CATALOG{
+}
+entity TITLES {
+    is_allow
+}
+
+entity BOOK_VOLUME {
+    volume_no <<key>>
+    is_lendable
+}
+entity BOOK_COPIED <<weak>> {
+}
+
+relationship HAS_VOLUME{
+}
+TITLES =1= HAS_VOLUME
+HAS_VOLUME =(1,n)= BOOK_VOLUME
+relationship LISTS{
+}
+CATALOG =1= LISTS
+LISTS =(1,n)= TITLES
+
+entity LIBRARIANS {
+    staff_id <<key>>
+    name
+}
+entity LIBRARIANS_CHIEF{
+}
+entity LIBRARIANS_REFER{
+}
+entity LIBRARIANS_ASSISTANT{
+}
+entity LIBRARIANS_CHECKOUT {
+}
+entity CATALOG {
+    book_desc
+}
+LIBRARIANS =>= d {LIBRARIANS_CHIEF, LIBRARIANS_REFER, LIBRARIANS_ASSISTANT, LIBRARIANS_CHECKOUT }
+
+relationship ACCESS {
+}
+LIBRARIANS_REFER -1- ACCESS
+ACCESS -(1,n)- CATALOG
+
+' External
+entity MEMBER <<weak>>{
+    ssn <<key>>
+    card_no
+    name
+    expiry_date
+}
+
+relationship BORROWS <<identitfing>> {
+    borrow_date
+    due_date
+    return_date
+}
+MEMBER -1- BORROWS
+BOOK_VOLUME -(1,5)- BORROWS
+
+
+relationship MANAGE_BOOKS {
+}
+LIBRARIANS =1= MANAGE_BOOKS
+MANAGE_BOOKS =N= TITLES
+
+
+@endchen

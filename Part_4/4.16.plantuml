@@ -1,0 +1,66 @@
+' Design an EER schema for a database application that you are interested in.
+' Specify all constraints that should hold on the database. Make sure that the
+' schema has at least five entity types, four relationship types, a weak entity
+' type, a superclass/subclass relationship, a category, and an n-ary (n > 2) relationship type
+
+@startchen
+title Hệ thống quản lý chi trả của chủ doanh nghiệp
+
+
+entity OWNER {
+}
+
+entity BILL {
+}
+entity CAR <<weak>>{
+}
+
+entity STAFF {
+}
+
+entity BANK {
+}
+
+entity COMPANY {
+}
+relationship OWN{
+}
+OWNER =1= OWN
+OWN =N= COMPANY
+
+relationship PAYMENT{
+}
+OWNER =N= PAYMENT
+PAYMENT =1= BILL
+
+relationship LOANS <<weak>>{
+}
+LOANS =N= BANK
+CAR =M= LOANS
+STAFF =M= LOANS
+
+
+relationship DEBTS {
+}
+relationship PROFIT {
+}
+OWNER -N- PROFIT
+PROFIT -M- BANK
+OWNER =N= DEBTS
+DEBTS =M= BANK
+
+relationship WORK_FOR {
+}
+STAFF =1= WORK_FOR
+WORK_FOR =1= COMPANY
+
+BILL =>= d {CAR , STAFF }
+BILL =>= d {BANK , COMPANY }
+
+entity PERSON {
+}
+entity GROUP_OWNER {
+}
+OWNER =>= u {PERSON , GROUP_OWNER }
+
+@endchen
