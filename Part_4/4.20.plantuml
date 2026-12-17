@@ -1,0 +1,49 @@
+' Design a database to keep track of information for an art museum. Assume that the following requirements were collected:
+' ■ The museum has a collection of ART_OBJECTS. Each ART_OBJECT has a unique Id_no, an Artist (if known), a Year (when it was created, if known), a Title, and a Description. The art objects are categorized in several ways, as discussed below.
+' ■ ART_OBJECTS are categorized based on their type. There are three main types—PAINTING, SCULPTURE, and STATUE—plus another type called OTHER to accommodate objects that do not fall into one of the three main types.
+' ■ A PAINTING has a Paint_type (oil, watercolor, etc.), material on which it is Drawn_on (paper, canvas, wood, etc.), and Style (modern, abstract, etc.).
+' ■ A SCULPTURE or a statue has a Material from which it was created (wood, stone, etc.), Height, Weight, and Style.
+' ■ An art object in the OTHER category has a Type (print, photo, etc.) and Style.
+' ■ ART_OBJECTs are categorized as either PERMANENT_COLLECTION (objects that are owned by the museum) and BORROWED. Information captured about objects in the PERMANENT_COLLECTION includes Date_acquired, Status (on display, on loan, or stored), and Cost. Information captured about BORROWED objects includes the Collection from which it was borrowed, Date_borrowed, and Date_returned.
+' Draw an EER schema diagram for this application. Discuss any assumptions you make, and then justify your EER design choices.
+
+@startchen
+entity ART_OBJECTS{
+    Id_no <<key>> <<unique>>
+    created_year
+    title
+    description
+}
+entity PAINTING{
+    type
+    drawn_on
+    style
+}
+entity SCULPTURE {
+}
+entity STATUE {
+    created_by
+}
+entity OTHER {
+    type
+    style
+}
+
+ART_OBJECTS =>= d {PAINTING, SCULPTURE, STATUE, OTHER }
+
+relationship PERMANENT_COLLECTION {
+    date_acquired
+    status
+    cost
+}
+relationship BORROWED{
+    borrowed
+    date_borrowed
+    date_returned.
+}
+ART_OBJECTS =1= PERMANENT_COLLECTION
+PERMANENT_COLLECTION =(1,N)= ART_OBJECTS
+ART_OBJECTS =1= BORROWED
+BORROWED =(1,N)= ART_OBJECTS
+
+@endchen
