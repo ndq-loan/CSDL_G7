@@ -1,0 +1,133 @@
+services:
+  postgres:
+    # image: postgis/postgis:18-3.6-alpine
+    image: pgrouting/pgrouting:16-3.4-3.6.1
+    container_name: my_postgres_container
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-my_database}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-my_database}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-network
+
+  # Nạp OSM để XEM BẢN ĐỒ (bảng planet_osm_*)
+  osm2pgsql:
+    image: iboates/osm2pgsql:latest
+    profiles: ["import"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+    networks:
+      - app-network
+    volumes:
+      - ./osm:/osm
+    entrypoint: ["osm2pgsql"]
+    command:
+      - "-H"
+      - "postgres"
+      - "-P"
+      - "5432"
+      - "-U"
+      - "postgres"
+      - "-d"
+      - "my_database"
+      - "--create"
+      - "--slim"
+      - "--drop"
+      - "-G"
+      - "--hstore"
+      - "--latlong"
+      - "-C"
+      - "1500"
+      - "--bbox"
+      - "106.35,10.35,107.05,11.20"
+      - "/osm/vietnam-latest.osm.pbf"
+
+  # Nạp OSM để TÌM ĐƯỜNG (table ways, ways_vertices_pgr)
+  routing-import:
+    # image: pgrouting/pgrouting:16-3.4-3.6.1
+    image: debian:bookworm-slim
+    profiles: ["routing"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+    networks:
+      - app-network
+    volumes:
+      - ./osm:/osm
+      - ./routing-import.sh:/routing-import.sh:ro  # mount script
+    entrypoint: ["bash","/routing-import.sh"]
+
+  redis:
+    image: redis:7-alpine
+    container_name: my_redis_container
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis-data:/data
+    networks:
+      - app-network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: my_pgadmin_container
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: 'adminsecretpassword'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - app-network
+
+  app:
+    build: .
+    container_name: tracking_python_app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./app:/app/app
+      - ./frontend:/app/frontend
+      - ./db:/app/db
+    environment:
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-my_database}
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+      REDIS_HOST: redis
+      OSRM_URL: https://router.project-osrm.org
+      SEED_DATA: ${SEED_DATA:-true}
+      DEBUG: ${DEBUG:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  pgadmin-data:

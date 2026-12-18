@@ -1,0 +1,16 @@
+.git
+.env
+.venv
+__pycache__
+*.pyc
+
+# dữ liệu / thư mục không thuộc image
+pgdata
+redis-data
+pgadmin-data
+osrm-data
+node_modules
+bk
+_design
+*.docx
+~WRL*.tmp
