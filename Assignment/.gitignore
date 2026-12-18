@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+pgdata/
+redis-data/
+pgadmin-data/
+osrm-data/
+~WRL*.tmp
